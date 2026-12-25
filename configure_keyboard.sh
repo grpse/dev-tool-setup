@@ -630,13 +630,13 @@ def main():
         deepin_search(not args.reset)
         deepin_live_search(not args.reset)
         kwin_switcher(not args.reset)
-        ghostty_selection(not args.reset)
+        if args.reset:
+            ghostty_selection(False)
         print('Removed the MX Keys Mini profile.' if args.reset else
               'Installed the Deepin MX Keys Mini profile for ' + ', '.join(ids) + '.')
         if not args.reset:
             print('Command acts as Ctrl; Command+Shift+arrows selects text. Command+Space searches, Command+Q closes the window.')
-            print('Herdr: Command+Shift+Space enters output selection; then Space, arrows and Enter.')
-            print('Reload Ghostty configuration or open a new window to apply selection bindings.')
+            print('Rex: Command+Shift+Space enters output selection; then Space, arrows and Enter.')
             print('Undo: bash configure_keyboard.sh revert')
         return
     Gio, GLib = desktop()

@@ -1,76 +1,62 @@
 # dev-setup
 
-Install Ghostty, Herdr, Bash, Starship, and Go/GVM:
+Run `./install.sh` as your desktop user. It installs only [Superlogical Rex](https://www.superlogical.com/rex/docs/installation) and Starship.
+macOS 15+ uses the signed stable disk image and installs into ~/Applications.
+Install Homebrew first if Starship is missing. Linux gets the user-local Rex
+server and CLI. Superlogical does not yet ship a Linux desktop client.
 
-```sh
-./install.sh
-```
+The installer checks init.lua with Rex before writing it to ~/.config/rex/.
+It replaces ~/.config/starship.toml and updates the current Zsh, Bash or Fish
+startup file. XDG_CONFIG_HOME is honored. Changed regular files are backed up
+under ~/.config/dev-setup-backup/. Existing applications stay installed.
+Open a new shell and reload an existing Rex server with `rex config reload`.
 
-Run it as your desktop user, without `sudo`. It installs only missing packages,
-leaves identical configuration files and the active keyboard profile alone, and
-configures the MX Keys Mini on Deepin or Ubuntu/GNOME when that profile needs updating.
-If it needs a system change but was launched without a terminal for sudo, it
-prints a command to run from a terminal instead of failing the whole install.
+## Shortcuts
 
-On macOS, install [Homebrew](https://brew.sh) first. The installer uses Homebrew
-Bash rather than the system Bash and writes Ghostty's
-native configuration under `~/Library/Application Support/com.mitchellh.ghostty/`.
-Both GUI launches and Bash startup load the Homebrew environment. Herdr uses login
-Bash on macOS and interactive non-login Bash on Linux; existing login settings are
-preserved when adding `.bash_profile`. The account's default shell is unchanged.
+Use Cmd+W or Ctrl+W as the prefix. Escape cancels a sequence.
 
-Linux uses the available Bash and distro package manager. Ghostty must be installed
-manually if missing; the installer prints its installation link. Generated configs
-and managed Bash startup entries are backed up under
-`~/.config/dev-setup-backup/<timestamp>/` before replacement.
+| Keys after prefix | Action |
+| --- | --- |
+| W | Navigate the sidebar. ↑/↓ switch tabs and ←/→ switch sessions. Enter or Esc keeps the selected tab and returns to the terminal. |
+| Enter | Switch sessions |
+| N or Shift+N | New session |
+| C | New tab using Rex's directory handling |
+| Shift+Right | Next tab |
+| Arrow | Focus adjacent pane |
+| Shift+Backslash | Split to the right |
+| Minus (`-`) | Split below |
+| X / Shift+X | Close the focused terminal only |
+| [ | Enter copy mode |
 
-| Action | macOS | Linux |
-| --- | --- | --- |
-| Herdr prefix | Cmd+W | Ctrl+W (physical Cmd+W with the MX Keys Mini profile) |
-| New space | Prefix, W, N | Prefix, W, N |
-| New Herdr tab in the current directory | Prefix, C | Prefix, C |
-| Close pane (confirm with Y, Enter) | Prefix, X | Prefix, X |
-| Close whole tab (confirm with Y, Enter) | Prefix, Shift+X | Prefix, Shift+X |
-| Clear pane | Cmd+K | Ctrl+K |
-| Enter output selection mode | Cmd+Shift+Space or Prefix, [ | Ctrl+Shift+Space or Prefix, [ |
+On macOS the installer places sessions and tabs in the left sidebar. Restart
+Rex if it was open during installation and the layout has not updated.
+ Use the same prefix followed by X at every level.
+Closing the last pane removes its tab. Closing the last tab removes its session
+when Rex's Closing last tab preference is set to Close session.
+Shift+X and Option+Cmd+W are aliases for the same focused close action.
 
-Bash uses ble.sh for interactive command-line selection, including Shift+Arrow
-and the configured Command/Option selection shortcuts. Open a new shell after
-installing. On macOS, Cmd+Shift+Left/Right selects from the cursor to the
-beginning/end of the current line, and Cmd+Shift+Up/Down selects to the
-beginning/end of the command text. Herdr output selection is separate from
-editing the current command.
+On each new Mac, select **Settings → Interface → Closing → Confirm before closing → Always**.
+Repeat the same shortcut to confirm when Rex asks.
 
-In output selection mode, press Space to start selection, use arrows to extend
-it, and Enter to copy; Esc exits. macOS keeps Ghostty's native Cmd+C/Cmd+V
-copy/paste.
+Cmd/Ctrl+K sends Ctrl+L. Cmd/Ctrl+Shift+Space enters copy mode.
+Space starts selection, arrows extend it, Enter copies, and Esc cancels.
+Cmd+C/V and Ctrl+C retain native clipboard and interrupt behavior.
 
-Close popups use Herdr's active pane/tab IDs and the managed launcher, so they work
-even when the popup's PATH does not contain Herdr.
+Zsh selection uses Shift+arrows, Option/Ctrl+Shift+Left/Right for words,
+Ctrl+Shift+Up/Down for lines, Shift+Home/End for line boundaries and
+Ctrl+Shift+Home/End for command boundaries. Cmd+Shift+arrows map to these
+boundary keys. Other shells use their own line editor capabilities.
 
-Go and GVM are loaded
-in Bash, while the Go prompt module stays hidden. An existing working GVM default
-is preserved; otherwise the latest installed stable Go is selected, or the latest
-stable binary is installed. Set `DEV_SETUP_GO_VERSION=goX.Y.Z` when running the
-installer to choose a specific version.
+Run `lua tests/shortcuts.lua` and `python3 -m unittest discover -s tests`.
+The XKB compilation test requires Linux X11 utilities.
 
-Installer integration checks run in temporary homes with mocked installers:
+## Optional Linux keyboard setup
 
-```sh
-python3 -m unittest discover -s tests -v
-```
+Run `bash configure_keyboard.sh` separately on Deepin or Ubuntu/GNOME.
+It requires sudo for the keyboard profile. Use `bash configure_keyboard.sh revert`
+to restore the previous settings.
 
-## Keyboard setup by platform
-
-Run `bash install.sh` as your regular user on both platforms. macOS gets its
-Ghostty shortcuts from the installer. On Deepin or Ubuntu/GNOME, the installer also runs
-`configure_keyboard.sh` when it detects the MX Keys Mini; that script asks for
-sudo to install/reload the device profile and clean the previous system map.
-Headless Linux and Linux sessions without that keyboard skip this system step.
-To apply the MX Keys Mini profile manually later, run `bash configure_keyboard.sh`
-from the desktop; restore it with `bash configure_keyboard.sh revert` (or `--reset`).
-
-### Deepin 25 and Herdr
+### Deepin 25
 
 Run `bash configure_keyboard.sh` in the Deepin session. It installs keyd if needed
 and creates a profile for the connected MX Keys Mini. Run
@@ -95,11 +81,6 @@ assigning search to Shift+Space. Command+3 captures the screen; Command+4 or Com
 opens Deepin's screenshot tool using its default shortcut. These desktop
 shortcuts depend on Deepin's default bindings.
 
-In Herdr, Command+Shift+Space enters output selection mode; press Space, move
-with the arrows, and press Enter to copy. The keyboard script configures Ghostty
-to pass selection keys through; reload Ghostty or open a new window afterward. Command+C still sends Ctrl+C in terminals,
-which interrupts the foreground process; use the terminal's Ctrl+Shift+C/V
-for clipboard operations. Keyd cannot distinguish a terminal from other apps.
 The Deepin setup also installs the XKB layout **MX Keys Mini For Mac - en-us** and adds it to the current Fcitx 5 input-method group alongside existing layouts. To install only the layout, run `bash configure_keyboard.sh --install-layout`. It preserves the existing default and selected input method; select the new layout from the input-method switcher. The US ANSI legends use the normal US characters, with AltGr+comma / AltGr+Shift+comma providing ç / Ç for the Option+C shortcut. The layout is registered in the user’s XKB configuration, so it works on Deepin systems with a read-only `/usr`. On X11, Fcitx uses the system’s `us(altgr-intl)` variant to apply the same printed US keys and cedilla shortcut; its other AltGr characters follow that variant. Fcitx may restart once to discover the new layout. `revert` removes the shortcut profile but leaves the installed layout available.
 
 This profile does not change media keys.
